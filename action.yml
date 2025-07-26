@@ -1,0 +1,53 @@
+name: git-tag-sequencer
+description: 'Generate a scoped, monotonically increasing git tag sequence by namespace and optional key.'
+
+branding:
+  color: 'green'
+  icon: 'tag'
+
+inputs:
+  namespace:
+    description: 'namespace / "category" for the sequence'
+    required: true
+  key:
+    description: 'key / "sub-scope" for the sequence; if not provided, namespace is used as the sequence name'
+    required: false
+  root_tag:
+    description: 'root tag to place new tags; if not provided, HEAD of current branch is used as the ref for the new tag'
+    required: false
+  seed:
+    description: 'seed to use if no previous matching tags are found'
+    required: false
+  with_cleanup:
+    description: 'cleanup previous tags for this sequence'
+    required: false
+    default: 'false'
+  dry_run:
+    description: 'dry run - produces logs, does not write / delete external data'
+    required: false
+    default: 'false'
+
+outputs:
+  sequence:
+    description: 'the sequence number assigned'
+    value: ${{ steps.get_sequence.outputs.sequence }}
+  tag:
+    description: 'the tag for the sequence that will be pushed'
+    value: ${{ steps.get_sequence.outputs.tag }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Get Sequence
+      id: get_sequence
+      shell: bash
+      env:
+        HWS_NAMESPACE: "${{ inputs.namespace }}"
+        HWS_KEY: "${{ inputs.key }}"
+        HWS_ROOT_TAG: "${{ inputs.root_tag }}"
+        HWS_SEED: "${{ inputs.seed }}"
+        HWS_WITH_CLEANUP: "${{ inputs.with_cleanup }}"
+        HWS_DRY_RUN: "${{ inputs.dry_run }}"
+      run: |
+        # get sequence
+        bash $GITHUB_ACTION_PATH/lib/main.sh
